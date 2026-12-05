@@ -178,10 +178,6 @@ The `versions.js` script:
 
 The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a repository secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
 
-### Update Dependencies Workflow (`.github/workflows/update-dependencies.yml`)
-
-Runs Renovate on demand from the Actions tab. It needs a `RENOVATE_TOKEN` repository secret.
-
 ### Using the image in GitHub Actions
 
 When using this image in GitHub Actions, include the `$HOME` fix:
