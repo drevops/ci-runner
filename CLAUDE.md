@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Docker image project for a CI runner based on Debian `php:8.4-cli-bookworm`. The image includes a comprehensive suite of development tools for CI/CD pipelines, including PHP, Node.js, Docker, Composer, and various testing utilities.
+This is a Docker image project for a CI runner based on Debian `php:8.4-cli-trixie`. The image includes a comprehensive suite of development tools for CI/CD pipelines, including PHP, Node.js, Docker, Composer, and various testing utilities.
 
 ## Architecture
 
 ### Docker Image Structure
 - **Multi-stage build**: Uses a `builder` stage to compile kcov from source, then copies binaries to the final image
-- **Base image**: `php:8.4-cli-bookworm`
+- **Base image**: `php:8.4-cli-trixie`
 - **Architectures**: The Dockerfile builds on both `linux/amd64` and `linux/arm64`. Binary download steps derive the architecture from `uname -m`, and kcov and PCOV compile natively per platform
 - **Plugin location**: Docker CLI plugins (compose, buildx) are installed in `/usr/local/lib/docker/cli-plugins/`
 - **Mock tools**: Some tools like `pygmy` and `sendmail` are symlinked to `/usr/bin/true` for framework compatibility
