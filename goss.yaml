@@ -228,6 +228,20 @@ command:
     stderr: []
     timeout: 10000
 
+  yarn --version:
+    exit-status: 0
+    stdout:
+      - /^\d+\.\d+\.\d+/
+    stderr: []
+    timeout: 10000
+
+  yarnpkg --version:
+    exit-status: 0
+    stdout:
+      - /^\d+\.\d+\.\d+/
+    stderr: []
+    timeout: 10000
+
   php -i | grep -Fq "PCOV support => Enabled":
     exit-status: 0
     stderr: [ ]

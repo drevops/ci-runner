@@ -193,8 +193,14 @@ RUN version=26.14.0 && \
     npm --version
 
 # Install Yarn.
+# @see https://www.npmjs.com/package/yarn
 # renovate: datasource=npm depName=yarn extractVersion=^(?<version>.*)$
 RUN version=1.22.22 && \
-    npm install --global "yarn@${version}" --no-audit --no-fund && \
-    npm cache clean --force && \
+    curl -L -o "/tmp/yarn-${version}.tgz" "https://registry.npmjs.org/yarn/-/yarn-${version}.tgz" && \
+    mkdir -p /usr/local/lib/node_modules/yarn && \
+    tar -xz -C /usr/local/lib/node_modules/yarn --strip-components=1 -f "/tmp/yarn-${version}.tgz" && \
+    chmod +x /usr/local/lib/node_modules/yarn/bin/yarn.js && \
+    ln -s ../lib/node_modules/yarn/bin/yarn.js /usr/local/bin/yarn && \
+    ln -s ../lib/node_modules/yarn/bin/yarn.js /usr/local/bin/yarnpkg && \
+    rm -rf "/tmp/yarn-${version}.tgz" && \
     yarn --version
