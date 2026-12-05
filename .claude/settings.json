@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker build -t drevops/ci-runner .)",
+      "Bash(docker run --rm drevops/ci-runner)",
+      "Bash(docker run --rm -i hadolint/hadolint:*)"
+    ]
+  }
+}

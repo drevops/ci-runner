@@ -1,0 +1,232 @@
+# AGENTS.md
+
+This file provides guidance to AI agents when working with code in this repository.
+
+## Project Overview
+
+This is a Docker image project for a CI runner based on Debian `php:8.4-cli-trixie`. The image includes a suite of development tools for CI/CD pipelines, including PHP, Node.js, Docker, Composer and various testing utilities.
+
+## Architecture
+
+### Docker Image Structure
+
+- **Multi-stage build**: Uses a `builder` stage to compile kcov from source, then copies binaries to the final image
+- **Base image**: `php:8.4-cli-trixie`
+- **Architectures**: The Dockerfile builds on both `linux/amd64` and `linux/arm64`. Binary download steps derive the architecture from `uname -m`, and kcov and PCOV compile natively per platform
+- **Plugin location**: Docker CLI plugins (compose, buildx) are installed in `/usr/local/lib/docker/cli-plugins/`
+- **Mock tools**: Some tools like `pygmy` and `sendmail` are symlinked to `/usr/bin/true` for framework compatibility
+
+### Dependency Management
+
+- **Renovate**: Automated dependency updates via `renovate.json`
+- **Version annotations**: Each tool in the Dockerfile has a renovate comment with the datasource and version extraction pattern
+- Example: `# renovate: datasource=github-releases depName=SimonKagstrom/kcov extractVersion=^(?<version>.*)$`
+
+### Testing Infrastructure
+
+- **Goss**: Environment testing using `goss.yaml` (defines expected commands, paths and behaviors)
+- **dgoss**: Wrapper for running goss tests in Docker containers
+- **Hadolint**: Dockerfile linting
+
+## Common Commands
+
+### Building
+
+```bash
+docker build -t drevops/ci-runner:test-ci .
+```
+
+### Testing Locally
+
+```bash
+# Install goss (if not already installed)
+curl -fsSL https://goss.rocks/install | sh
+
+# Build image
+docker build -t drevops/ci-runner:test-ci .
+
+# Run tests
+dgoss run -i drevops/ci-runner:test-ci
+```
+
+On ARM64/Apple Silicon systems the image builds natively, so no emulation is needed. `GOSS_PATH` must point to the Linux arm64 goss binary that `dgoss` copies into the container. `CONTRIBUTING.md` lists the commands that download it.
+
+```bash
+export GOSS_PATH=~/bin/goss-linux-arm64
+~/bin/dgoss run -i drevops/ci-runner:test-ci
+```
+
+### Linting
+
+```bash
+# Lint Dockerfile
+docker run --rm -i hadolint/hadolint < Dockerfile
+```
+
+### Version Information
+
+```bash
+# Extract package versions (outputs markdown format)
+./versions.js "drevops/ci-runner:test-ci"
+
+# Update README.md directly
+./versions.js "drevops/ci-runner:test-ci" --update-readme README.md
+
+# Update with custom section title
+./versions.js "drevops/ci-runner:test-ci" --update-readme README.md --section "## Packages"
+```
+
+Tool configurations are defined in `versions-config.json`.
+
+## Updating Dependencies
+
+Dependencies are managed via Renovate bot with custom regex managers for Dockerfile annotations. To add a new tool:
+
+1. Add installation RUN command in Dockerfile
+2. Add renovate comment above it with datasource and depName
+3. Add version check to goss.yaml
+4. Add tool entry to `versions-config.json` with name, URL, version command and extraction regex
+
+Example Dockerfile entry:
+
+```dockerfile
+# Install tool
+# @see https://github.com/org/tool/releases
+# renovate: datasource=github-releases depName=org/tool extractVersion=^(?<version>.*)$
+RUN version=1.2.3 && \
+    arch=$(uname -m) && \
+    if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
+    curl -L -o "/tmp/tool-v${version}" "https://github.com/org/tool/releases/download/v${version}/tool_linux_${arch}" && \
+    mv "/tmp/tool-v${version}" /usr/local/bin/tool && \
+    chmod +x /usr/local/bin/tool && \
+    tool --version
+```
+
+When a tool ships per-architecture binaries, derive the architecture from `uname -m` and map it to the tool's naming scheme, as above. A hardcoded architecture breaks the build on the other platform.
+
+Example `versions-config.json` entry:
+
+```json
+{
+  "name": "Tool Name",
+  "url": "https://tool-homepage.com",
+  "cmd": "tool --version",
+  "regex": "version[:\\s]+v?(\\d+\\.\\d+\\.\\d+)"
+}
+```
+
+The regex is stored as a string and compiled with the `im` flags (case-insensitive, multiline).
+
+## Dockerfile Formatting Rules
+
+Multi-line RUN instructions must follow this format:
+
+- Use `&&` at the end of each line (not at the beginning)
+- First command begins on the same line as RUN
+- Subsequent commands start on new lines, aligned with first command
+- End each line (except last) with backslash `\`
+
+Example:
+
+```dockerfile
+RUN apt-get update -qq && \
+    apt-get install -y curl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+```
+
+## GitHub Actions
+
+Every workflow starts from `permissions: {}` and grants each job only the permissions it needs.
+
+### Test Workflow (`.github/workflows/test.yml`)
+
+Runs on pull requests and pushes to main as a matrix over amd64 (`ubuntu-latest`) and arm64 (`ubuntu-24.04-arm`) runners. Each leg builds the image natively for its architecture:
+
+1. Dockerfile linting with hadolint
+2. Image build
+3. Goss tests via dgoss
+4. Display package versions via `versions.js`
+
+On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `drevops/ci-runner:canary` to Docker Hub using the `DOCKER_USER` and `DOCKER_PASS` secrets.
+
+### Release Docker Workflow (`.github/workflows/release-docker.yml`)
+
+Runs on every pushed version tag, one run at a time. It checks that the tag is a version and that the tagged commit is on `main`. It then builds the image for `linux/amd64` and `linux/arm64` with provenance and an SBOM, pushes `drevops/ci-runner:<tag>` and `drevops/ci-runner:latest` to Docker Hub and signs a build attestation for the pushed digest.
+
+Override the published image name (release and canary) by setting the `DOCKER_IMAGE` repository or organization variable; it defaults to `drevops/ci-runner`.
+
+### Draft Release Notes Workflow (`.github/workflows/draft-release-notes.yml`)
+
+Keeps a draft GitHub release with notes for every pull request merged into main. With the `RELEASE_VERSION_SCHEME` repository variable set to `calver`, it names the draft after the next `YY.m.patch` version.
+
+### Update README Workflow (`.github/workflows/update-readme.yml`)
+
+Runs automatically after merges to main, or can be triggered manually:
+
+1. Builds the Docker image
+2. Runs `versions.js` with `--update-readme` flag to update README.md directly
+3. Creates a pull request with the changes if README changed
+4. Enables auto-merge on the pull request, so it merges once tests pass
+
+The `versions.js` script:
+
+- Reads tool configurations from `versions-config.json`
+- Extracts versions from the Docker image
+- Updates the "## Included packages" section in README.md
+- Returns exit code 0 if no changes, 1 if changes were made
+
+The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a repository secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
+
+### Using the image in GitHub Actions
+
+When using this image in GitHub Actions, include the `$HOME` fix:
+
+```yaml
+container:
+  image: drevops/ci-runner:25.8.0
+
+steps:
+  - name: Preserve $HOME set in the container
+    run: echo HOME=/root >> "$GITHUB_ENV"  # https://github.com/actions/runner/issues/863
+```
+
+## Releasing
+
+`RELEASING.md` describes how to release the project: the version format, where a release starts, what each release workflow publishes and the setup it needs. A release starts with a `YY.m.patch` tag pushed from a local clone. When asked to release a version, follow it. Update it in the same change as any release workflow.
+
+## Security audit
+
+`.github/workflows/audit.yml` runs OpenSSF Scorecard and CodeQL. The results appear under **Security > Code scanning** in the GitHub repository. `SECURITY.md` describes how to report a vulnerability and verify a published image.
+
+## Updating from the template
+
+This project was generated from a template and can pull the template's latest infrastructure (CI workflows, linting and test configuration, Docker, and docs) at any time. When you are asked to "update scaffold", fetch the updater skill from the template repository into the local `.claude/skills/` directory, then invoke it:
+
+1. Create the target directory if it does not exist:
+
+   ```bash
+   mkdir -p .claude/skills/update-consumer-scaffold
+   ```
+
+2. Download the skill:
+
+   ```bash
+   curl -sSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/main/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   ```
+
+3. Invoke the `update-consumer-scaffold` skill and follow its steps.
+
+The skill directory is fetched on demand and is git-ignored - it is not committed to the project.
+
+Restore these project-owned files after the template update: `Dockerfile`, `goss.yaml`, `versions.js`, `versions-config.json`, `logo.png`, `logo-dark.png`, `README.md`, `.github/workflows/test.yml` and `.github/workflows/update-readme.yml`. Merge the project's `packageRules` and `customManagers` back into `renovate.json`.
+
+## Configure the GitHub repository
+
+When you are asked to configure the project's GitHub repository (settings, labels or branch protection), run the following command in the project root:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+```
+
+It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never uses the logged-in `gh` account. It leaves the project files untouched. Add `--dry-run` to print the changes without making them, and run with `--help` for the section options.

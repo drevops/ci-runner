@@ -6,9 +6,15 @@ on:
       - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   update-readme:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # Push the README branch.
+      pull-requests: write # Open the pull request and enable auto-merge.
 
     env:
       DOCKER_VERSION: 27.3.1
