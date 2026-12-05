@@ -33,16 +33,16 @@ Based on Debian `php:8.4-cli-trixie`.
 - [Bats](https://github.com/bats-core/bats-core): `1.14.0`
 - [Composer](https://getcomposer.org): `2.11.3`
 - [Codecov](https://codecov.io): `0.8.0`
-- [curl](https://curl.se): `7.88.1`
+- [curl](https://curl.se): `8.14.1`
 - [Docker](https://www.docker.com): `29.9.2`
 - [Docker Buildx](https://github.com/docker/buildx): `0.39.1`
 - [Docker Compose](https://docs.docker.com/compose): `5.8.1`
-- [Git](https://git-scm.com): `2.39.5`
-- [GnuPG](https://gnupg.org): `2.2.40`
-- [jq](https://jqlang.github.io/jq): `1.6`
+- [Git](https://git-scm.com): `2.47.3`
+- [GnuPG](https://gnupg.org): `2.4.7`
+- [jq](https://jqlang.github.io/jq): `1.7`
 - [kcov](https://github.com/SimonKagstrom/kcov): `43`
-- [lsof](https://github.com/lsof-org/lsof): `4.95.0`
-- [Lynx](https://lynx.invisible-island.net): `2.9.0`
+- [lsof](https://github.com/lsof-org/lsof): `4.99.4`
+- [Lynx](https://lynx.invisible-island.net): `2.9.2`
 - [Node.js](https://nodejs.org): `26.14.0`
 - [npm](https://www.npmjs.com): `11.21.3`
 - [npx](https://www.npmjs.com/package/npx): `11.21.3`
@@ -50,10 +50,10 @@ Based on Debian `php:8.4-cli-trixie`.
 - [rsync](https://rsync.samba.org): `3.5.0`
 - [ShellCheck](https://www.shellcheck.net): `0.12.0`
 - [shfmt](https://github.com/mvdan/sh): `3.15.0`
-- [OpenSSH](https://www.openssh.com): `9.2`
-- [tree](http://mama.indstate.edu/users/ice/tree): `2.1.0`
+- [OpenSSH](https://www.openssh.com): `10.0`
+- [tree](http://mama.indstate.edu/users/ice/tree): `2.2.1`
 - [UnZip](http://www.info-zip.org/UnZip.html): `6.00`
-- [Vim](https://www.vim.org): `9.0`
+- [Vim](https://www.vim.org): `9.1`
 - [Yarn](https://yarnpkg.com): `1.22.22`
 - [Zip](http://www.info-zip.org/Zip.html): `3.0`
 
