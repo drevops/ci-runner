@@ -1,4 +1,14 @@
-!.claude
-!.claude/skills
-!.claude/skills/*
-.claude/settings.local.json
+# To ignore OS temporary files use global .gitignore
+# https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files#configuring-ignored-files-for-all-repositories-on-your-computer
+
+# Code coverage and test logs.
+/.logs
+
+# Temporary AI agent and developer artifacts (plans, scratch output, reports).
+/.artifacts/
+
+# Claude Code settings are shared; personal overrides stay local.
+!/.claude/
+/.claude/settings.local.json
+# Claude Code fetches the project update skill on demand; do not commit it.
+/.claude/skills/update-consumer-scaffold/

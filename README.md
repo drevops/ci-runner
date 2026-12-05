@@ -15,6 +15,10 @@
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/drevops/ci-runner)
 ![LICENSE](https://img.shields.io/github/license/drevops/ci-runner)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/ci-runner/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/ci-runner)
+<!-- To show the OpenSSF Best Practices badge, register the project at https://www.bestpractices.dev, replace PROJECT_ID with its ID and move the badge out of this comment.
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/PROJECT_ID/badge)](https://www.bestpractices.dev/projects/PROJECT_ID)
+-->
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/drevops/ci-runner?logo=docker)](https://hub.docker.com/r/drevops/ci-runner)
 ![amd64](https://img.shields.io/badge/arch-linux%2Famd64-brightgreen)
@@ -91,68 +95,29 @@ jobs:
         uses: actions/checkout@v5
 ```
 
-## Testing
+## Contribute
 
-This project uses [Goss](https://github.com/aelsabbahy/goss) (via `dgoss`) to test the image environment from the host. The image itself does not bundle Goss. To run the tests locally:
+[`CONTRIBUTING.md`](CONTRIBUTING.md) lists the commands that build the image and run the linters and tests. [`RELEASING.md`](RELEASING.md) lists the steps to release a version.
 
-```bash
-# Build the image
-docker build -t drevops/ci-runner:test-ci .
+## Security
 
-# Run tests
-dgoss run -i drevops/ci-runner:test-ci
-```
+To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It also lists the versions that get security fixes and shows how to verify an image.
 
-**Note for ARM64 systems (Apple Silicon):** The image builds natively on arm64, so `dgoss` needs the Linux arm64 goss binary inside the container. Install these goss binaries:
+## Configure the GitHub repository
+
+To apply the Scaffold repository settings, labels, security settings and rulesets to this project's GitHub repository, run the following command in the project's root directory:
 
 ```bash
-# Create bin directory
-mkdir -p ~/bin
-
-# Download macOS ARM64 goss binary for local use
-curl -L "https://github.com/goss-org/goss/releases/download/v0.4.9/goss-darwin-arm64" -o ~/bin/goss
-chmod +x ~/bin/goss
-
-# Download Linux ARM64 goss binary for container testing
-curl -L "https://github.com/goss-org/goss/releases/download/v0.4.9/goss-linux-arm64" -o ~/bin/goss-linux-arm64
-chmod +x ~/bin/goss-linux-arm64
-
-# Download dgoss wrapper
-curl -L "https://github.com/goss-org/goss/releases/download/v0.4.9/dgoss" -o ~/bin/dgoss
-chmod +x ~/bin/dgoss
-
-# Run tests with correct binary
-export GOSS_PATH=~/bin/goss-linux-arm64
-~/bin/dgoss run -i drevops/ci-runner:test-ci
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
 ```
 
-## Maintenance and releasing
+The command needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`. The [GitHub repository setup](https://getscaffold.dev/github) page lists the permissions the token needs.
 
-### Versioning
+After the repository is configured, follow [Harden your project](https://getscaffold.dev/harden) for the security steps that only the project's owner can take, such as earning the OpenSSF Best Practices badge.
 
-This project uses _Year-Month-Patch_ versioning:
+## Update from the template
 
-- `YY`: Last two digits of the year, e.g., `25` for 2025.
-- `m`: Numeric month, e.g., April is `4`.
-- `patch`: Patch number for the month, starting at `0`.
-
-Example: `25.4.2` indicates the third patch in April 2025.
-
-### Releasing
-
-Releases are scheduled to occur at a minimum of once per month.
-
-GitHub Actions builds the image for `linux/amd64` and `linux/arm64` and pushes it to Docker Hub with these tags:
-
- - `YY.m.patch` tag - when a release tag is published on GitHub.
- - `latest` - when a release tag is published on GitHub.
- - `canary` - on every push to the `main` branch, after the tests pass.
-
-### Dependencies update
-
-Renovate bot is used to update dependencies. It creates a PR with the changes
-and automatically merges it if CI passes. These changes are then released as
-a `canary` version.
+To pull the latest infrastructure from the Scaffold template into this project, ask Claude Code to "update scaffold". Claude Code follows the instructions in [`AGENTS.md`](AGENTS.md).
 
 ---
 _This repository was created using the [Scaffold](https://getscaffold.dev/) project template_
