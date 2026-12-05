@@ -180,6 +180,19 @@ command:
     stderr: []
     timeout: 10000
 
+  ssh -V:
+    exit-status: 0
+    stderr:
+      - "/^OpenSSH_10\\./"
+    timeout: 10000
+
+  ssh -Q kex:
+    exit-status: 0
+    stdout:
+      - mlkem768x25519-sha256
+    stderr: []
+    timeout: 10000
+
   which tree:
     exit-status: 0
     stdout:
