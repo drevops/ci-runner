@@ -37,16 +37,6 @@
             "matchStrings": [
                 "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n(?:.*\\n)*?.*?(?:ENV|ARG|RUN)\\s+.*?version=(?<currentValue>[^\\s&]+)"
             ]
-        },
-        {
-            "customType": "regex",
-            "managerFilePatterns": [
-                "/^\\.github/workflows/[^/]+\\.ya?ml$/"
-            ],
-            "matchStrings": [
-                "docker run .*? (?<depName>[\\w.-]+/[\\w.-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
-            ],
-            "datasourceTemplate": "docker"
         }
     ]
 }

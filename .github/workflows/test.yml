@@ -56,7 +56,10 @@ jobs:
           && docker --version
 
       - name: Lint Dockerfile
-        run: docker run --rm -i hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d < Dockerfile
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+        continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
 
       - name: Build image
         run: docker build -t drevops/ci-runner:test-ci .
@@ -114,7 +117,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
-          images: drevops/ci-runner
+          images: ${{ vars.DOCKER_IMAGE || 'drevops/ci-runner' }}
           tags: type=raw,value=canary
 
       - name: Build and push Docker image
