@@ -105,7 +105,7 @@ To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It als
 
 Jobs in the image run as `root`. The image includes the Docker CLI, so a job that mounts the host's Docker socket controls the host's Docker daemon. Mount the socket only for jobs that run code you trust.
 
-The base image is pinned by digest. Debian packages install from the Debian repositories at their latest version when the image is built. Every other tool installs at a fixed version from its upstream release over HTTPS, and the build checks Composer against its published SHA-256 checksum. Renovate opens a pull request for each new version, and the update merges only after the `Test` workflow passes.
+The base image is pinned by digest. Debian packages install from the Debian repositories at their latest version when the image is built. Every other tool installs at a fixed version from its upstream release over HTTPS, and the build checks Composer against its published SHA-256 checksum. Renovate collects new versions into 1 pull request after each has been out for 7 days, and that pull request merges only after the `Test` workflow passes.
 
 ## Configure the GitHub repository
 
