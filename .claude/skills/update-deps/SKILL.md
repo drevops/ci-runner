@@ -28,7 +28,7 @@ For each match, record `{datasource, depName, versioning, extractVersion, curren
 
 Also capture the base image digest pin from the two `FROM` lines (builder + final):
 
-- Pattern: `FROM php:8.4-cli-bookworm@sha256:<digest>`
+- Pattern: `FROM php:8.4-cli-trixie@sha256:<digest>`
 - Datasource is `docker`. Both `FROM` lines must end up with the same new digest.
 
 ## Step 2 - Resolve latest per datasource
@@ -56,9 +56,9 @@ If any single resolver fails, record the dep as `error` and continue. Do not abo
 
 ### `docker` (base image)
 
-1. `docker buildx imagetools inspect php:8.4-cli-bookworm --raw` prints the raw index JSON to stdout; redirect with `> .artifacts/tmp/php-index.json` is fine because it is a redirection, not a pipe.
-2. `jq -r ".manifests[0].digest" .artifacts/tmp/php-index.json` is one option, but the value the Dockerfile pins is the index digest, not a per-arch manifest digest. The simplest reliable command is `docker manifest inspect --verbose php:8.4-cli-bookworm` and read the top-level `Digest` field for the named tag.
-3. Fallback: `docker pull php:8.4-cli-bookworm`, then `docker inspect --format "{{index .RepoDigests 0}}" php:8.4-cli-bookworm`, then strip the `php@` prefix.
+1. `docker buildx imagetools inspect php:8.4-cli-trixie --raw` prints the raw index JSON to stdout; redirect with `> .artifacts/tmp/php-index.json` is fine because it is a redirection, not a pipe.
+2. `jq -r ".manifests[0].digest" .artifacts/tmp/php-index.json` is one option, but the value the Dockerfile pins is the index digest, not a per-arch manifest digest. The simplest reliable command is `docker manifest inspect --verbose php:8.4-cli-trixie` and read the top-level `Digest` field for the named tag.
+3. Fallback: `docker pull php:8.4-cli-trixie`, then `docker inspect --format "{{index .RepoDigests 0}}" php:8.4-cli-trixie`, then strip the `php@` prefix.
 
 ## Step 3 - Print the diff
 

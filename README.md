@@ -25,7 +25,7 @@
 
 ---
 
-Based on Debian `php:8.4-cli-bookworm`.
+Based on Debian `php:8.4-cli-trixie`.
 
 ## Included packages
 
