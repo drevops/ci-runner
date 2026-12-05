@@ -83,7 +83,7 @@ RUN apt-get update -qq && \
 # Install shellcheck
 # @see https://github.com/koalaman/shellcheck/releases
 # renovate: datasource=github-releases depName=koalaman/shellcheck extractVersion=^(?<version>.*)$
-RUN version=0.11.0 && \
+RUN version=0.12.0 && \
     arch=$(uname -m) && \
     curl -L -o "/tmp/shellcheck-v${version}.tar.xz" "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz" && \
     tar --xz -xvf "/tmp/shellcheck-v${version}.tar.xz" && \
@@ -95,7 +95,7 @@ RUN version=0.11.0 && \
 # @see https://github.com/mvdan/sh/releases
 # renovate: datasource=github-releases depName=mvdan/sh extractVersion=^(?<version>.*)$
 # hadolint ignore=SC2015
-RUN version=3.14.1 && \
+RUN version=3.15.0 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
     curl -L -o "/tmp/shfmt-v${version}" "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch}" && \
