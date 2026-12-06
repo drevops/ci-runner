@@ -1,5 +1,12 @@
 command:
 
+  containerd --version:
+    exit-status: 0
+    stdout:
+      - /^containerd github.com\/containerd\/containerd\/v2 v\d+\.\d+\.\d+/
+    stderr: []
+    timeout: 10000
+
   docker buildx version:
     exit-status: 0
     stdout:
@@ -149,6 +156,13 @@ command:
     exit-status: 0
     stdout:
       - /usr/bin/rsync
+    stderr: []
+    timeout: 10000
+
+  runc --version:
+    exit-status: 0
+    stdout:
+      - /^runc version \d+\.\d+\.\d+/
     stderr: []
     timeout: 10000
 
