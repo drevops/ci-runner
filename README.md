@@ -36,7 +36,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [Composer](https://getcomposer.org): `2.11.3`
 - [Codecov](https://codecov.io): `0.8.0`
 - [curl](https://curl.se): `8.14.1`
-- [Docker](https://www.docker.com): `29.9.2`
+- [Docker](https://www.docker.com): `29.10.1`
 - [Docker Buildx](https://github.com/docker/buildx): `0.39.1`
 - [Docker Compose](https://docs.docker.com/compose): `5.8.1`
 - [Git](https://git-scm.com): `2.47.3`
