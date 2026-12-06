@@ -35,6 +35,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [Bats](https://github.com/bats-core/bats-core): `1.14.0`
 - [Composer](https://getcomposer.org): `2.11.3`
 - [Codecov](https://codecov.io): `0.8.0`
+- [containerd](https://github.com/containerd/containerd): `2.4.3`
 - [curl](https://curl.se): `8.14.1`
 - [Docker](https://www.docker.com): `29.10.1`
 - [Docker Buildx](https://github.com/docker/buildx): `0.39.1`
@@ -50,6 +51,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [npx](https://www.npmjs.com/package/npx): `11.21.3`
 - [PHP](https://www.php.net): `8.4.28`
 - [rsync](https://rsync.samba.org): `3.5.0`
+- [runc](https://github.com/opencontainers/runc): `1.6.0`
 - [ShellCheck](https://www.shellcheck.net): `0.12.0`
 - [shfmt](https://github.com/mvdan/sh): `3.15.0`
 - [OpenSSH](https://www.openssh.com): `10.0`
