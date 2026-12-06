@@ -36,5 +36,11 @@ Each image published from a public repository carries a build provenance attesta
 gh attestation verify oci://drevops/ci-runner:TAG --repo drevops/ci-runner
 ```
 
+To verify the image on GitHub Container Registry:
+
+```bash
+gh attestation verify oci://ghcr.io/drevops/ci-runner:TAG --repo drevops/ci-runner
+```
+
 Replace `TAG` with the image tag. A name without a registry resolves to Docker Hub.
 
