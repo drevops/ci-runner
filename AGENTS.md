@@ -11,7 +11,6 @@ This is a Docker image project for a CI runner based on Debian `php:8.4-cli-trix
 ### Docker Image Structure
 
 - **Multi-stage build**: Uses a `builder` stage to compile kcov from source, then copies binaries to the final image
-- **buildx from source**: The `buildx-builder` stage compiles Docker buildx from its release tag and bumps Go modules that upstream still pins at vulnerable versions. It cross-compiles on the build platform, so multi-platform builds skip Go emulation
 - **containerd and runc overrides**: The upstream containerd and runc releases replace `containerd`, `containerd-shim-runc-v2`, `ctr` and `runc` from the Docker static bundle, so their security fixes arrive without waiting for a Docker release
 - **Base image**: `php:8.4-cli-trixie`
 - **Architectures**: The Dockerfile builds on both `linux/amd64` and `linux/arm64`. Binary download steps derive the architecture from `uname -m`, and kcov and PCOV compile natively per platform

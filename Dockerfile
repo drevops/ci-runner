@@ -31,28 +31,6 @@ RUN version=43 && \
     cmake --build . && \
     cmake --build . --target install
 
-# Build Docker buildx from source, so its vulnerable Go modules can be updated
-# before upstream releases them. The stage runs on the build platform and
-# cross-compiles, so multi-platform builds do not emulate the Go compiler.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS buildx-builder
-
-ARG TARGETARCH
-
-# @see https://github.com/docker/buildx/releases
-# renovate: datasource=github-releases depName=docker/buildx extractVersion=^(?<version>.*)$
-ARG buildx_version=0.39.1
-
-# @see https://github.com/moby/go-archive/releases
-# renovate: datasource=go depName=github.com/moby/go-archive extractVersion=^v(?<version>.*)$
-ARG go_archive_version=0.3.3
-
-WORKDIR /src/buildx
-
-RUN curl -fsSL -o /tmp/buildx.tar.gz "https://github.com/docker/buildx/archive/refs/tags/v${buildx_version}.tar.gz" && \
-    tar -xz -f /tmp/buildx.tar.gz --strip-components=1 && \
-    go get "github.com/moby/go-archive@v${go_archive_version}" && \
-    CGO_ENABLED=0 GOOS=linux GOARCH="${TARGETARCH}" go build -mod=mod -trimpath -ldflags "-s -w -X github.com/docker/buildx/version.Version=v${buildx_version} -X github.com/docker/buildx/version.Package=github.com/docker/buildx" -o /out/docker-buildx ./cmd/buildx
-
 FROM php:8.4-cli-trixie@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01
 
 LABEL org.opencontainers.image.authors="Alex Skrypnyk <alex@drevops.com>" \
@@ -214,9 +192,15 @@ RUN version=5.8.1 && \
     chmod +x "/usr/local/lib/docker/cli-plugins/docker-compose" && \
     docker compose version
 
-# Install Docker buildx (docker buildx) built in the buildx-builder stage.
-COPY --from=buildx-builder /out/docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx
-RUN docker buildx version
+# Install Docker buildx (docker buildx).
+# @see https://github.com/docker/buildx/releases
+# renovate: datasource=github-releases depName=docker/buildx extractVersion=^(?<version>.*)$
+RUN version=0.39.1 && \
+    arch=$(uname -m) && \
+    if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
+    curl --silent -L "https://github.com/docker/buildx/releases/download/v${version}/buildx-v${version}.linux-${arch}" > /usr/local/lib/docker/cli-plugins/docker-buildx && \
+    chmod a+x "/usr/local/lib/docker/cli-plugins/docker-buildx" && \
+    docker buildx version
 
 # Install composer.
 # @see https://getcomposer.org/download

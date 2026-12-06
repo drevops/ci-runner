@@ -1,4 +1,11 @@
 vulnerabilities:
+  # GHSA-hfg8-hc9c-6c3h. buildx v0.39.1 pins 'github.com/moby/go-archive' v0.2.0.
+  - id: CVE-2026-17106
+    paths:
+      - usr/local/lib/docker/cli-plugins/docker-buildx
+    expired_at: 2027-03-31
+    statement: No buildx release ships 'github.com/moby/go-archive' 0.3.0 or later yet; the image uses the upstream buildx release until one does.
+
   # GHSA-pxq6-2prw-chj9 lists a fix only for 'github.com/moby/moby/v2'.
   - id: CVE-2026-33997
     paths:
