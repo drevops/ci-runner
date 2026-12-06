@@ -1,0 +1,14 @@
+vulnerabilities:
+  # GHSA-pxq6-2prw-chj9 lists a fix only for 'github.com/moby/moby/v2'.
+  - id: CVE-2026-33997
+    paths:
+      - usr/local/lib/docker/cli-plugins/docker-buildx
+    expired_at: 2027-03-31
+    statement: No 'github.com/docker/docker' release carries the fix, and the vulnerable plugin privilege check runs in the daemon, not in the buildx client.
+
+  # GHSA-6m9p-4h64-m6vh lists no fix for 'github.com/docker/docker' 26.0.0 to 28.5.2.
+  - id: CVE-2026-92542
+    paths:
+      - usr/local/lib/docker/cli-plugins/docker-buildx
+    expired_at: 2027-03-31
+    statement: No 'github.com/docker/docker' release after 28.5.2 carries the fix, and the vulnerable Swarm overlay network code runs in the daemon, not in the buildx client.
