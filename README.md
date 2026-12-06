@@ -69,16 +69,17 @@ Make sure to **always** pin the version of this image to the tag:
 drevops/ci-runner:25.8.0
 ```
 
-Every release after `26.12.0` is also on GitHub Container Registry, with the same digest as on Docker Hub:
+GitHub Container Registry carries the same tags as Docker Hub, with the same digests, for every release after `26.12.0`:
 
 ```text
 ghcr.io/drevops/ci-runner:26.12.1
 ```
 
-For testing purposes, you can use the `canary` tag. It's on Docker Hub only:
+For testing purposes, you can use the `canary` tag from either registry:
 
 ```text
 drevops/ci-runner:canary
+ghcr.io/drevops/ci-runner:canary
 ```
 
 In GitHub Actions, pull the image from GitHub Container Registry. Pulls from GitHub-hosted runners stay on GitHub's network and skip the Docker Hub rate limit. Add a fix for the overwritten `$HOME`:

@@ -29,7 +29,7 @@ The `Draft release notes` workflow keeps a draft release, with notes for every p
 
 Both copies share the same digest. Each image carries build provenance, an SBOM and a signed build attestation, stored in its registry next to the image. [`SECURITY.md`](SECURITY.md) shows how to verify it.
 
-Every push to `main` also pushes a `canary` image to Docker Hub after the `Test` workflow passes.
+Every push to `main` also pushes a `canary` image to both registries after the `Test` workflow passes.
 
 To add the Docker Hub secrets that `Release Docker` signs in with:
 
@@ -39,7 +39,7 @@ To add the Docker Hub secrets that `Release Docker` signs in with:
 
 To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page.
 
-`Release Docker` signs in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. The GHCR image name follows the repository name. A new organization package can start out private, and anonymous pulls of a private package fail. After the first release to GHCR, make the package public:
+`Release Docker` and the canary job sign in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. The GHCR image name follows the repository name. A new organization package can start out private, and anonymous pulls of a private package fail. After the first push to GHCR, make the package public:
 
 1. Open the `ci-runner` package on the organization's **Packages** page.
 2. Click **Package settings**.

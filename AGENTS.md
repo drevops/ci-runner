@@ -151,7 +151,7 @@ Runs on pull requests and pushes to main as a matrix over amd64 (`ubuntu-latest`
 4. Trivy scan that fails on a fixable MEDIUM or higher finding published more than 60 days ago. Set the `CI_TRIVY_IGNORE_FAILURE` repository variable to `1` to report findings without failing the job
 5. Display package versions via `versions.js`
 
-On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `drevops/ci-runner:canary` to Docker Hub using the `DOCKER_USER` and `DOCKER_PASS` secrets.
+On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `canary` to both `drevops/ci-runner` on Docker Hub, using the `DOCKER_USER` and `DOCKER_PASS` secrets, and `ghcr.io/drevops/ci-runner` on GHCR, using `GITHUB_TOKEN`.
 
 ### Release Docker Workflow (`.github/workflows/release-docker.yml`)
 
