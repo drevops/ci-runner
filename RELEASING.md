@@ -79,11 +79,12 @@ To release a version:
    ```
 
 4. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that the run passes.
-5. Verify the pushed images with the commands in [`SECURITY.md`](SECURITY.md). Confirm that the GHCR image pulls without signing in:
+5. Verify the pushed images with the commands in [`SECURITY.md`](SECURITY.md). Confirm that the GHCR image pulls on both architectures without signing in:
 
    ```bash
    docker logout ghcr.io
-   docker pull ghcr.io/drevops/ci-runner:26.12.1
+   docker pull --platform linux/amd64 ghcr.io/drevops/ci-runner:26.12.1
+   docker pull --platform linux/arm64 ghcr.io/drevops/ci-runner:26.12.1
    ```
 6. On the **Releases** page, click **Edit** on the draft release. Set the tag to the version you pushed, edit the notes and click **Publish release**.
 
