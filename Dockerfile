@@ -145,6 +145,44 @@ RUN version=29.10.1 && \
     rm -rf /tmp/docker* && \
     docker --version
 
+# Install containerd over the copy in the Docker static bundle, which can lag
+# behind containerd releases that carry security fixes.
+# @see https://github.com/containerd/containerd/releases
+# renovate: datasource=github-releases depName=containerd/containerd extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
+RUN version=2.4.3 && \
+    arch=$(uname -m) && \
+    if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
+    archive="containerd-static-${version}-linux-${arch}.tar.gz" && \
+    mkdir -p /tmp/containerd && \
+    cd /tmp/containerd && \
+    curl -fsSL -o "${archive}" "https://github.com/containerd/containerd/releases/download/v${version}/${archive}" && \
+    curl -fsSL -o "${archive}.sha256sum" "https://github.com/containerd/containerd/releases/download/v${version}/${archive}.sha256sum" && \
+    sha256sum -c "${archive}.sha256sum" && \
+    tar -xz -f "${archive}" && \
+    install -m 0755 bin/containerd bin/containerd-shim-runc-v2 bin/ctr /usr/bin/ && \
+    cd / && \
+    rm -rf /tmp/containerd && \
+    containerd --version
+
+# Install runc over the copy in the Docker static bundle, which can lag behind
+# runc releases that carry security fixes.
+# @see https://github.com/opencontainers/runc/releases
+# renovate: datasource=github-releases depName=opencontainers/runc extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
+RUN version=1.6.0 && \
+    arch=$(uname -m) && \
+    if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
+    mkdir -p /tmp/runc && \
+    cd /tmp/runc && \
+    curl -fsSL -o "runc.${arch}" "https://github.com/opencontainers/runc/releases/download/v${version}/runc.${arch}" && \
+    curl -fsSL -o runc.sha256sum "https://github.com/opencontainers/runc/releases/download/v${version}/runc.sha256sum" && \
+    sha256sum -c --ignore-missing runc.sha256sum && \
+    install -m 0755 "runc.${arch}" /usr/bin/runc && \
+    cd / && \
+    rm -rf /tmp/runc && \
+    runc --version
+
 # Install Docker Compose V5 (docker compose).
 # @see https://github.com/docker/compose/releases
 # renovate: datasource=github-releases depName=docker/compose extractVersion=^(?<version>.*)$

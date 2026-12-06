@@ -81,6 +81,17 @@ jobs:
       - name: Test image
         run: dgoss run -i drevops/ci-runner:test-ci
 
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: drevops/ci-runner:test-ci
+          severity: MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore.yaml
+          ignore-policy: .trivyignore.rego
+        continue-on-error: ${{ vars.CI_TRIVY_IGNORE_FAILURE == '1' }}
+
       - name: Show versions
         run: ./versions.js "drevops/ci-runner:test-ci"
 

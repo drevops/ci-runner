@@ -24,6 +24,12 @@
     "regex": "^(\\d+\\.\\d+\\.\\d+)"
   },
   {
+    "name": "containerd",
+    "url": "https://github.com/containerd/containerd",
+    "cmd": "containerd --version",
+    "regex": "containerd/v\\d+\\s+v(\\d+\\.\\d+\\.\\d+)"
+  },
+  {
     "name": "curl",
     "url": "https://curl.se",
     "cmd": "curl --version",
@@ -112,6 +118,12 @@
     "url": "https://rsync.samba.org",
     "cmd": "rsync --version",
     "regex": "version[:\\s]+v?(\\d+\\.\\d+\\.\\d+)"
+  },
+  {
+    "name": "runc",
+    "url": "https://github.com/opencontainers/runc",
+    "cmd": "runc --version",
+    "regex": "runc version\\s+(\\d+\\.\\d+\\.\\d+)"
   },
   {
     "name": "ShellCheck",
