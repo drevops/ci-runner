@@ -11,6 +11,8 @@ This is a Docker image project for a CI runner based on Debian `php:8.4-cli-trix
 ### Docker Image Structure
 
 - **Multi-stage build**: Uses a `builder` stage to compile kcov from source, then copies binaries to the final image
+- **buildx from source**: The `buildx-builder` stage compiles Docker buildx from its release tag and bumps Go modules that upstream still pins at vulnerable versions. It cross-compiles on the build platform, so multi-platform builds skip Go emulation
+- **containerd and runc overrides**: The upstream containerd and runc releases replace `containerd`, `containerd-shim-runc-v2`, `ctr` and `runc` from the Docker static bundle, so their security fixes arrive without waiting for a Docker release
 - **Base image**: `php:8.4-cli-trixie`
 - **Architectures**: The Dockerfile builds on both `linux/amd64` and `linux/arm64`. Binary download steps derive the architecture from `uname -m`, and kcov and PCOV compile natively per platform
 - **Plugin location**: Docker CLI plugins (compose, buildx) are installed in `/usr/local/lib/docker/cli-plugins/`
@@ -27,6 +29,7 @@ This is a Docker image project for a CI runner based on Debian `php:8.4-cli-trix
 - **Goss**: Environment testing using `goss.yaml` (defines expected commands, paths and behaviors)
 - **dgoss**: Wrapper for running goss tests in Docker containers
 - **Hadolint**: Dockerfile linting
+- **Trivy**: Vulnerability scan of the built image. `.trivyignore.rego` skips findings published in the last 60 days, the fix window the project commits to. `.trivyignore.yaml` lists each accepted finding with its reason and an expiry date
 
 ## Common Commands
 
@@ -146,7 +149,8 @@ Runs on pull requests and pushes to main as a matrix over amd64 (`ubuntu-latest`
 1. Dockerfile linting with hadolint
 2. Image build
 3. Goss tests via dgoss
-4. Display package versions via `versions.js`
+4. Trivy scan that fails on a fixable MEDIUM or higher finding published more than 60 days ago. Set the `CI_TRIVY_IGNORE_FAILURE` repository variable to `1` to report findings without failing the job
+5. Display package versions via `versions.js`
 
 On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `drevops/ci-runner:canary` to Docker Hub using the `DOCKER_USER` and `DOCKER_PASS` secrets.
 
