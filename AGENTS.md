@@ -155,9 +155,9 @@ On pushes to main, the `push-canary-to-registry` job runs after both test jobs p
 
 ### Release Docker Workflow (`.github/workflows/release-docker.yml`)
 
-Runs on every pushed version tag, one run at a time. It checks that the tag is a version and that the tagged commit is on `main`. It then builds the image for `linux/amd64` and `linux/arm64` with provenance and an SBOM, pushes `drevops/ci-runner:<tag>` and `drevops/ci-runner:latest` to Docker Hub and signs a build attestation for the pushed digest.
+Runs on every pushed version tag, one run at a time. It checks that the tag is a version and that the tagged commit is on `main`. It then builds the image for `linux/amd64` and `linux/arm64` with provenance and an SBOM. 1 build pushes `<tag>` and `latest` to both `drevops/ci-runner` on Docker Hub and `ghcr.io/drevops/ci-runner` on GHCR, so both share 1 digest. It signs a build attestation for that digest in each registry. GHCR sign-in uses `GITHUB_TOKEN` through the job's `packages: write` permission.
 
-Override the published image name (release and canary) by setting the `DOCKER_IMAGE` repository or organization variable; it defaults to `drevops/ci-runner`.
+Override the published Docker Hub image name (release and canary) by setting the `DOCKER_IMAGE` repository or organization variable; it defaults to `drevops/ci-runner`. The GHCR image name is `ghcr.io/<owner>/<repo>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner.
 
 ### Draft Release Notes Workflow (`.github/workflows/draft-release-notes.yml`)
 
@@ -187,7 +187,7 @@ When using this image in GitHub Actions, include the `$HOME` fix:
 
 ```yaml
 container:
-  image: drevops/ci-runner:25.8.0
+  image: ghcr.io/drevops/ci-runner:26.12.1
 
 steps:
   - name: Preserve $HOME set in the container

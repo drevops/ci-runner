@@ -22,9 +22,14 @@ The `Draft release notes` workflow keeps a draft release, with notes for every p
 
 ### Docker image
 
-`Release Docker` builds the image for `linux/amd64` and `linux/arm64`. It pushes `drevops/ci-runner` to Docker Hub, tagged with the version and `latest`. The image carries build provenance, an SBOM and a signed build attestation, all stored on Docker Hub next to the image. [`SECURITY.md`](SECURITY.md) shows how to verify it.
+`Release Docker` builds the image for `linux/amd64` and `linux/arm64`. It pushes 1 build to 2 registries, tagged with the version and `latest`:
 
-Every push to `main` also pushes a `canary` image after the `Test` workflow passes.
+- `drevops/ci-runner` on Docker Hub
+- `ghcr.io/drevops/ci-runner` on GitHub Container Registry (GHCR)
+
+Both copies share the same digest. Each image carries build provenance, an SBOM and a signed build attestation, stored in its registry next to the image. [`SECURITY.md`](SECURITY.md) shows how to verify it.
+
+Every push to `main` also pushes a `canary` image to Docker Hub after the `Test` workflow passes.
 
 To add the Docker Hub secrets that `Release Docker` signs in with:
 
@@ -32,7 +37,14 @@ To add the Docker Hub secrets that `Release Docker` signs in with:
 2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
 3. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use a token, never the account password.
 
-To publish to another image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page.
+To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page.
+
+`Release Docker` signs in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. The GHCR image name follows the repository name. A new organization package can start out private, and anonymous pulls of a private package fail. After the first release to GHCR, make the package public:
+
+1. Open the `ci-runner` package on the organization's **Packages** page.
+2. Click **Package settings**.
+3. Under **Danger Zone**, click **Change visibility**, select **Public** and confirm.
+4. Confirm that the package page lists `drevops/ci-runner` as its repository.
 
 ### GitHub release
 
@@ -67,7 +79,12 @@ To release a version:
    ```
 
 4. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that the run passes.
-5. Verify the pushed image with the command in [`SECURITY.md`](SECURITY.md).
+5. Verify the pushed images with the commands in [`SECURITY.md`](SECURITY.md). Confirm that the GHCR image pulls without signing in:
+
+   ```bash
+   docker logout ghcr.io
+   docker pull ghcr.io/drevops/ci-runner:26.12.1
+   ```
 6. On the **Releases** page, click **Edit** on the draft release. Set the tag to the version you pushed, edit the notes and click **Publish release**.
 
 ## Change the release process

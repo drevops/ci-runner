@@ -69,13 +69,19 @@ Make sure to **always** pin the version of this image to the tag:
 drevops/ci-runner:25.8.0
 ```
 
-For testing purposes, you can use the `canary` tag:
+Every release after `26.12.0` is also on GitHub Container Registry, with the same digest as on Docker Hub:
+
+```text
+ghcr.io/drevops/ci-runner:26.12.1
+```
+
+For testing purposes, you can use the `canary` tag. It's on Docker Hub only:
 
 ```text
 drevops/ci-runner:canary
 ```
 
-When using in GitHub Actions, make sure to add a fix for the overwritten `$HOME`:
+In GitHub Actions, pull the image from GitHub Container Registry. Pulls from GitHub-hosted runners stay on GitHub's network and skip the Docker Hub rate limit. Add a fix for the overwritten `$HOME`:
 
 ```yaml
 name: Test
@@ -85,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
 
     container:
-      image: drevops/ci-runner:25.8.0
+      image: ghcr.io/drevops/ci-runner:26.12.1
 
     steps:
       - name: Preserve $HOME set in the container
