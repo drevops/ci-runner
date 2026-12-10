@@ -41,7 +41,7 @@ To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository v
 
 `Release Docker` and the canary job sign in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. The GHCR image name follows the repository name. A new organization package can start out private, and anonymous pulls of a private package fail. After the first push to GHCR, make the package public:
 
-1. Open the `ci-runner` package on the organization's **Packages** page.
+1. Open the `ci-runner` package on the organization's [**Packages**](https://github.com/orgs/drevops/packages) page.
 2. Click **Package settings**.
 3. Under **Danger Zone**, click **Change visibility**, select **Public** and confirm.
 4. Confirm that the package page lists `drevops/ci-runner` as its repository.
