@@ -63,13 +63,13 @@ Based on Debian `php:8.4-cli-trixie`.
 
 ## Usage
 
-Make sure to **always** pin the version of this image to the tag:
+Make sure to **always** pin the version of [this image](https://hub.docker.com/r/drevops/ci-runner) to the tag:
 
 ```text
 drevops/ci-runner:25.8.0
 ```
 
-GitHub Container Registry carries the same tags as Docker Hub, with the same digests, for every release after `26.12.0`:
+[GitHub Container Registry](https://github.com/drevops/ci-runner/pkgs/container/ci-runner) carries the same tags as Docker Hub, with the same digests, for every release after `26.12.0`:
 
 ```text
 ghcr.io/drevops/ci-runner:26.12.1
