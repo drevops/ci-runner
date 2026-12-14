@@ -46,7 +46,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [kcov](https://github.com/SimonKagstrom/kcov): `43`
 - [lsof](https://github.com/lsof-org/lsof): `4.99.4`
 - [Lynx](https://lynx.invisible-island.net): `2.9.2`
-- [Node.js](https://nodejs.org): `26.14.0`
+- [Node.js](https://nodejs.org): `26.15.0`
 - [npm](https://www.npmjs.com): `11.21.3`
 - [npx](https://www.npmjs.com/package/npx): `11.21.3`
 - [PHP](https://www.php.net): `8.4.28`
