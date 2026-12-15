@@ -74,7 +74,7 @@ Consumers pull the image and run their own CI jobs in it as `root`. The reposito
 - input: the base image, release assets and package indexes the build downloads, and Renovate's version bumps
 - invariants:
   - I11 The base image is pinned by digest. Enforced: `Dockerfile` `FROM` lines.
-  - I12 Composer, containerd, runc, Docker Compose, buildx and Node.js downloads are checked against their published SHA-256 checksums, and every `curl` fails on an HTTP error. Enforced: `Dockerfile` `sha256sum -c` in those `RUN` steps, `curl -f`.
+  - I12 Composer, containerd, runc, Docker Compose, buildx and Node.js downloads are checked against their published SHA-256 checksums, and every `curl` fails on an HTTP error. The checksum files come from the same release as each download, so they catch corrupt or truncated downloads, not a replaced release. Enforced: `Dockerfile` `sha256sum -c` in those `RUN` steps, `curl -f`.
   - I13 Renovate updates wait `minimumReleaseAge` before they open, and merge only after `Test` passes. Enforced: `renovate.json` `minimumReleaseAge`, `internalChecksFilter`.
 - sinks: `curl` downloads installed into `/usr/local/bin` and `/usr/local/lib/docker/cli-plugins`
 
