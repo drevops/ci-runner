@@ -21,7 +21,7 @@ RUN apt-get update -qq && \
 # renovate: datasource=github-releases depName=SimonKagstrom/kcov extractVersion=^(?<version>.*)$
 # hadolint ignore=DL3003
 RUN version=44 && \
-    curl -L -o "/tmp/kcov.tar.gz" "https://github.com/SimonKagstrom/kcov/archive/refs/tags/v${version}.tar.gz" && \
+    curl -fsSL -o "/tmp/kcov.tar.gz" "https://github.com/SimonKagstrom/kcov/archive/refs/tags/v${version}.tar.gz" && \
     mkdir -p /tmp/kcov && \
     tar -xz -C /tmp/kcov -f /tmp/kcov.tar.gz --strip 1 && \
     cd /tmp/kcov && \
@@ -85,7 +85,7 @@ RUN apt-get update -qq && \
 # renovate: datasource=github-releases depName=koalaman/shellcheck extractVersion=^(?<version>.*)$
 RUN version=0.12.0 && \
     arch=$(uname -m) && \
-    curl -L -o "/tmp/shellcheck-v${version}.tar.xz" "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz" && \
+    curl -fsSL -o "/tmp/shellcheck-v${version}.tar.xz" "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz" && \
     tar --xz -xvf "/tmp/shellcheck-v${version}.tar.xz" && \
     mv "shellcheck-v${version}/shellcheck" /usr/local/bin/ && \
     rm -rf "/tmp/shellcheck-v${version}.tar.xz" "shellcheck-v${version}" && \
@@ -98,7 +98,7 @@ RUN version=0.12.0 && \
 RUN version=3.15.0 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
-    curl -L -o "/tmp/shfmt-v${version}" "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch}" && \
+    curl -fsSL -o "/tmp/shfmt-v${version}" "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch}" && \
     mv "/tmp/shfmt-v${version}" /usr/local/bin/shfmt && \
     chmod +x /usr/local/bin/shfmt && \
     shfmt --version || true
@@ -118,7 +118,7 @@ RUN version=1.0.12 && \
 RUN version=0.8.0 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then asset="linux"; else asset="${arch}"; fi && \
-    curl -L -o "/usr/local/bin/codecov" "https://github.com/codecov/uploader/releases/download/v${version}/codecov-${asset}" && \
+    curl -fsSL -o "/usr/local/bin/codecov" "https://github.com/codecov/uploader/releases/download/v${version}/codecov-${asset}" && \
     chmod +x /usr/local/bin/codecov && \
     codecov --version
 
@@ -127,7 +127,7 @@ RUN version=0.8.0 && \
 # renovate: datasource=github-releases depName=bats-core/bats-core extractVersion=^(?<version>.*)$
 # hadolint ignore=DL3003
 RUN version=1.14.0 && \
-    curl -L -o "/tmp/bats.tar.gz" "https://github.com/bats-core/bats-core/archive/v${version}.tar.gz" && \
+    curl -fsSL -o "/tmp/bats.tar.gz" "https://github.com/bats-core/bats-core/archive/v${version}.tar.gz" && \
     mkdir -p /tmp/bats && tar -xz -C /tmp/bats -f /tmp/bats.tar.gz --strip 1 && \
     cd /tmp/bats && \
     ./install.sh /usr/local && \
@@ -139,7 +139,7 @@ RUN version=1.14.0 && \
 # renovate: datasource=github-releases depName=moby/moby extractVersion=^docker-v(?<version>.*)$
 RUN version=29.10.2 && \
     arch=$(uname -m) && \
-    curl -L -o "/tmp/docker-${version}.tgz" "https://download.docker.com/linux/static/stable/${arch}/docker-${version}.tgz" && \
+    curl -fsSL -o "/tmp/docker-${version}.tgz" "https://download.docker.com/linux/static/stable/${arch}/docker-${version}.tgz" && \
     tar -xz -C /tmp -f "/tmp/docker-${version}.tgz" && \
     mv /tmp/docker/* /usr/bin && \
     rm -rf /tmp/docker* && \
@@ -186,20 +186,35 @@ RUN version=1.6.0 && \
 # Install Docker Compose V5 (docker compose).
 # @see https://github.com/docker/compose/releases
 # renovate: datasource=github-releases depName=docker/compose extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
 RUN version=5.8.1 && \
-    mkdir -p "/usr/local/lib/docker/cli-plugins" && \
-    curl -sSL "https://github.com/docker/compose/releases/download/v${version}/docker-compose-$(uname -s)-$(uname -m)" -o "/usr/local/lib/docker/cli-plugins/docker-compose" && \
-    chmod +x "/usr/local/lib/docker/cli-plugins/docker-compose" && \
+    asset="docker-compose-linux-$(uname -m)" && \
+    mkdir -p /tmp/compose /usr/local/lib/docker/cli-plugins && \
+    cd /tmp/compose && \
+    curl -fsSL -o "${asset}" "https://github.com/docker/compose/releases/download/v${version}/${asset}" && \
+    curl -fsSL -o "${asset}.sha256" "https://github.com/docker/compose/releases/download/v${version}/${asset}.sha256" && \
+    sha256sum -c "${asset}.sha256" && \
+    install -m 0755 "${asset}" /usr/local/lib/docker/cli-plugins/docker-compose && \
+    cd / && \
+    rm -rf /tmp/compose && \
     docker compose version
 
 # Install Docker buildx (docker buildx).
 # @see https://github.com/docker/buildx/releases
 # renovate: datasource=github-releases depName=docker/buildx extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
 RUN version=0.39.1 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
-    curl --silent -L "https://github.com/docker/buildx/releases/download/v${version}/buildx-v${version}.linux-${arch}" > /usr/local/lib/docker/cli-plugins/docker-buildx && \
-    chmod a+x "/usr/local/lib/docker/cli-plugins/docker-buildx" && \
+    asset="buildx-v${version}.linux-${arch}" && \
+    mkdir -p /tmp/buildx && \
+    cd /tmp/buildx && \
+    curl -fsSL -o "${asset}" "https://github.com/docker/buildx/releases/download/v${version}/${asset}" && \
+    curl -fsSL -o checksums.txt "https://github.com/docker/buildx/releases/download/v${version}/checksums.txt" && \
+    sha256sum -c --ignore-missing checksums.txt && \
+    install -m 0755 "${asset}" /usr/local/lib/docker/cli-plugins/docker-buildx && \
+    cd / && \
+    rm -rf /tmp/buildx && \
     docker buildx version
 
 # Install composer.
@@ -208,8 +223,8 @@ RUN version=0.39.1 && \
 ENV COMPOSER_ALLOW_SUPERUSER=1
 # hadolint ignore=DL4006
 RUN version=2.11.4 && \
-    curl -sS https://getcomposer.org/download/${version}/composer.phar.sha256sum | awk '{ print $1, "composer.phar" }' > composer.phar.sha256sum && \
-    curl -sS -o composer.phar https://getcomposer.org/download/${version}/composer.phar && \
+    curl -fsS https://getcomposer.org/download/${version}/composer.phar.sha256sum | awk '{ print $1, "composer.phar" }' > composer.phar.sha256sum && \
+    curl -fsS -o composer.phar https://getcomposer.org/download/${version}/composer.phar && \
     sha256sum -c composer.phar.sha256sum && \
     chmod +x composer.phar && \
     mv composer.phar /usr/local/bin/composer && \
@@ -221,12 +236,19 @@ ENV PATH=/root/.composer/vendor/bin:$PATH
 # Install NodeJS.
 # @see https://nodejs.org/download/release/
 # renovate: datasource=node depName=node versioning=node extractVersion=^v(?<version>.*)$
+# hadolint ignore=DL3003
 RUN version=26.15.0 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="x64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
-    curl -L -o "/tmp/node-${version}-linux-${arch}.tar.xz" "https://nodejs.org/download/release/v${version}/node-v${version}-linux-${arch}.tar.xz" && \
-    tar -xJ -C /usr/local --strip-components=1 -f "/tmp/node-${version}-linux-${arch}.tar.xz" && \
-    rm -rf "/tmp/node-${version}-linux-${arch}.tar.xz" && \
+    archive="node-v${version}-linux-${arch}.tar.xz" && \
+    mkdir -p /tmp/node && \
+    cd /tmp/node && \
+    curl -fsSL -o "${archive}" "https://nodejs.org/download/release/v${version}/${archive}" && \
+    curl -fsSL -o SHASUMS256.txt "https://nodejs.org/download/release/v${version}/SHASUMS256.txt" && \
+    sha256sum -c --ignore-missing SHASUMS256.txt && \
+    tar -xJ -C /usr/local --strip-components=1 -f "${archive}" && \
+    cd / && \
+    rm -rf /tmp/node && \
     node --version && \
     npm --version
 
@@ -234,7 +256,7 @@ RUN version=26.15.0 && \
 # @see https://www.npmjs.com/package/yarn
 # renovate: datasource=npm depName=yarn extractVersion=^(?<version>.*)$
 RUN version=1.22.22 && \
-    curl -L -o "/tmp/yarn-${version}.tgz" "https://registry.npmjs.org/yarn/-/yarn-${version}.tgz" && \
+    curl -fsSL -o "/tmp/yarn-${version}.tgz" "https://registry.npmjs.org/yarn/-/yarn-${version}.tgz" && \
     mkdir -p /usr/local/lib/node_modules/yarn && \
     tar -xz -C /usr/local/lib/node_modules/yarn --strip-components=1 -f "/tmp/yarn-${version}.tgz" && \
     chmod +x /usr/local/lib/node_modules/yarn/bin/yarn.js && \

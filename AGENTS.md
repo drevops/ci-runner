@@ -95,16 +95,25 @@ Example Dockerfile entry:
 # Install tool
 # @see https://github.com/org/tool/releases
 # renovate: datasource=github-releases depName=org/tool extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
 RUN version=1.2.3 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
-    curl -L -o "/tmp/tool-v${version}" "https://github.com/org/tool/releases/download/v${version}/tool_linux_${arch}" && \
-    mv "/tmp/tool-v${version}" /usr/local/bin/tool && \
-    chmod +x /usr/local/bin/tool && \
+    asset="tool_linux_${arch}" && \
+    mkdir -p /tmp/tool && \
+    cd /tmp/tool && \
+    curl -fsSL -o "${asset}" "https://github.com/org/tool/releases/download/v${version}/${asset}" && \
+    curl -fsSL -o checksums.txt "https://github.com/org/tool/releases/download/v${version}/checksums.txt" && \
+    sha256sum -c --ignore-missing checksums.txt && \
+    install -m 0755 "${asset}" /usr/local/bin/tool && \
+    cd / && \
+    rm -rf /tmp/tool && \
     tool --version
 ```
 
 When a tool ships per-architecture binaries, derive the architecture from `uname -m` and map it to the tool's naming scheme, as above. A hardcoded architecture breaks the build on the other platform.
+
+Use `curl -f`, so an HTTP error fails the build. When the release publishes a SHA-256 checksum file, download it and run `sha256sum -c` before installing, as in the preceding example. `--ignore-missing` skips the other files that the checksum file lists. `sha256sum` still fails when the checksum file doesn't list the downloaded file.
 
 Example `versions-config.json` entry:
 
