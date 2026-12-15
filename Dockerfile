@@ -137,7 +137,7 @@ RUN version=1.14.0 && \
 # Install Docker.
 # @see https://download.docker.com/linux/static/stable
 # renovate: datasource=github-releases depName=moby/moby extractVersion=^docker-v(?<version>.*)$
-RUN version=29.10.1 && \
+RUN version=29.10.2 && \
     arch=$(uname -m) && \
     curl -L -o "/tmp/docker-${version}.tgz" "https://download.docker.com/linux/static/stable/${arch}/docker-${version}.tgz" && \
     tar -xz -C /tmp -f "/tmp/docker-${version}.tgz" && \
@@ -207,7 +207,7 @@ RUN version=0.39.1 && \
 # renovate: datasource=github-releases depName=composer/composer extractVersion=^(?<version>.*)$
 ENV COMPOSER_ALLOW_SUPERUSER=1
 # hadolint ignore=DL4006
-RUN version=2.11.3 && \
+RUN version=2.11.4 && \
     curl -sS https://getcomposer.org/download/${version}/composer.phar.sha256sum | awk '{ print $1, "composer.phar" }' > composer.phar.sha256sum && \
     curl -sS -o composer.phar https://getcomposer.org/download/${version}/composer.phar && \
     sha256sum -c composer.phar.sha256sum && \
