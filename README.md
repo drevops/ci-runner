@@ -112,19 +112,7 @@ To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It als
 
 Jobs in the image run as `root`. The image includes the Docker CLI, so a job that mounts the host's Docker socket controls the host's Docker daemon. Mount the socket only for jobs that run code you trust.
 
-The base image is pinned by digest. Debian packages install from the Debian repositories at their latest version when the image is built. Every other tool installs at a fixed version from its upstream release over HTTPS, and the build checks Composer against its published SHA-256 checksum. Renovate collects new versions into 1 pull request after each has been out for 7 days, and that pull request merges only after the `Test` workflow passes.
-
-## Configure the GitHub repository
-
-To apply the Scaffold repository settings, labels, security settings and rulesets to this project's GitHub repository, run the following command in the project's root directory:
-
-```bash
-curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
-```
-
-The command needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`. The [GitHub repository setup](https://getscaffold.dev/github) page lists the permissions the token needs.
-
-After the repository is configured, follow [Harden your project](https://getscaffold.dev/harden) for the security steps that only the project's owner can take, such as earning the OpenSSF Best Practices badge.
+The base image is pinned by digest. Debian packages install from the Debian repositories at their latest version when the image is built. Every other tool installs at a fixed version from its upstream release over HTTPS, and the build checks Composer against its published SHA-256 checksum. Renovate collects new versions into 1 pull request after each has been out for 3 days, and that pull request merges only after the `Test` workflow passes.
 
 ---
 _This repository was created using the [Scaffold](https://getscaffold.dev/) project template_

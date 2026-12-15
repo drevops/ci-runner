@@ -20,6 +20,22 @@ A version tag is `YY.m.patch` with an optional suffix, such as `26.12.1` or `26.
 
 The `Draft release notes` workflow keeps a draft release, with notes for every pull request merged into `main`.
 
+### Release approval
+
+`Release Docker` publishes from a job that uses the `release` environment. When the environment has a required reviewer, that job waits until the reviewer approves it, so a pushed tag publishes nothing by itself. Only version tags can deploy to the environment, and only its jobs read its secrets.
+
+To create the environment, run the following command in the project's root directory:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+```
+
+The command needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`. It applies every section of [GitHub repository setup](https://getscaffold.dev/github), including the `tags` ruleset, which lets only the Maintain and Admin roles create, move or delete tags. When the environment has no reviewers, the command makes the token's user its reviewer. To pick the reviewers, add `--github-release-reviewers=LOGIN1,LOGIN2` to the command. Any option turns off the prompts, so the command also deletes the labels that aren't in its list. To keep them, add `--no-github-labels-prune` too.
+
+Confirm that the output has a `Release environment: created`, `updated` or `unchanged` line before you store a secret in the environment. An environment with deployment rules from before keeps them. Under **Settings > Environments > release**, add a `*.*.*` tag rule when no rule matches your version tags. Then delete every branch rule and every tag rule that matches more than your version tags, such as `*`. Then check that **Required reviewers** lists at least 1 maintainer.
+
+A job reads the environment's secrets only when it runs from a version tag. Without this policy, a collaborator with write access can push a branch whose workflow uses the environment and read its secrets.
+
 ### Docker image
 
 `Release Docker` builds the image for `linux/amd64` and `linux/arm64`. It pushes 1 build to 2 registries, tagged with the version and `latest`:
@@ -31,13 +47,30 @@ Both copies share the same digest. Each image carries build provenance, an SBOM 
 
 Every push to `main` also pushes a `canary` image to both registries after the `Test` workflow passes.
 
-To add the Docker Hub secrets that `Release Docker` signs in with:
+`Release Docker` and the canary job of `Test` sign in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` secrets. `Release Docker` reads them from the `release` environment, which only version tags can deploy to. The canary job of `Test` reads them from the `canary` environment, which only `main` can deploy to. A workflow on a pull request or another branch can't read them, so it can't push an image under the project's name.
 
-1. In the repository, open **Settings > Secrets and variables > Actions**.
-2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
-3. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use a token, never the account password.
+To store the Docker Hub credentials:
 
-To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page.
+1. Create both environments. In the project's root directory, run the following command:
+
+   ```bash
+   curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+   ```
+
+   It creates the `release` environment as [Release approval](#release-approval) describes. Confirm that the output also has a `Canary environment: created`, `updated` or `unchanged` line. Then check under **Settings > Environments > canary** for a `main` branch rule, and add it when it's missing. Then delete every other rule, because it lets another branch read the credentials.
+
+2. Store your Docker Hub username and a Docker Hub access token in both environments. Use a token, never the account password. Each command prompts for its value:
+
+   ```bash
+   gh secret set DOCKER_USER --env release --repo drevops/ci-runner
+   gh secret set DOCKER_PASS --env release --repo drevops/ci-runner
+   gh secret set DOCKER_USER --env canary --repo drevops/ci-runner
+   gh secret set DOCKER_PASS --env canary --repo drevops/ci-runner
+   ```
+
+3. Delete every other copy of `DOCKER_USER` and `DOCKER_PASS`, as repository secrets or in another environment. A job that uses an environment also reads repository secrets, so the policies protect the credentials only after the other copies are gone.
+
+To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of **Settings > Secrets and variables > Actions**.
 
 `Release Docker` and the canary job sign in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. The GHCR image name follows the repository name. A new organization package can start out private, and anonymous pulls of a private package fail. After the first push to GHCR, make the package public:
 
@@ -78,7 +111,11 @@ To release a version:
    git push origin 26.12.1
    ```
 
-4. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that the run passes.
+4. On the **Actions** tab, open the `Release Docker` run for the tag.
+
+   When the run shows **Review deployments**, click it, select `release` and click **Approve and deploy**.
+
+   Confirm that the run passes.
 5. Verify the pushed images with the commands in [`SECURITY.md`](SECURITY.md). Confirm that the GHCR image pulls on both architectures without signing in:
 
    ```bash

@@ -17,6 +17,11 @@ jobs:
     name: Push release
     runs-on: ubuntu-latest
 
+    # The job waits for a reviewer of this environment to approve the release.
+    # The Docker Hub credentials are secrets of this environment, so its
+    # deployment policy applies before the job can read them.
+    environment: release
+
     permissions:
       contents: read
       packages: write # Push the image to GHCR.
@@ -57,16 +62,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # The attestation adds the registry itself, so the name drops any
-      # Docker Hub prefix. GITHUB_TOKEN can push only to packages of the
-      # repository owner, and GHCR names must be lowercase.
+      # A Docker Hub attestation needs the 'index.docker.io' host in its
+      # subject, and a name on another registry already starts with its host.
+      # GITHUB_TOKEN can push only to packages of the repository owner, and
+      # GHCR names must be lowercase.
       - name: Set image names
         env:
           DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE || 'drevops/ci-runner' }}
         run: |
           image="${DOCKER_IMAGE#index.docker.io/}"
           image="${image#docker.io/}"
+          host="${image%%/*}"
+          subject="index.docker.io/${image}"
+          if [[ "${image}" == */* && ("${host}" == *.* || "${host}" == *:* || "${host}" == localhost) ]]; then
+            subject="${image}"
+          fi
           echo "IMAGE_NAME=${image}" >> "${GITHUB_ENV}"
+          echo "IMAGE_SUBJECT=${subject}" >> "${GITHUB_ENV}"
           echo "GHCR_IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "${GITHUB_ENV}"
 
       - name: Extract metadata (tags, labels) for Docker
@@ -94,7 +106,7 @@ jobs:
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: index.docker.io/${{ env.IMAGE_NAME }}
+          subject-name: ${{ env.IMAGE_SUBJECT }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 

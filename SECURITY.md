@@ -30,17 +30,17 @@ We disclose the issue in a GitHub security advisory, published with the release 
 
 ## Verify a Docker image
 
-Each image published from a public repository carries a build provenance attestation. Check it with [GitHub CLI](https://cli.github.com/):
+Each release image published from a public repository carries a build provenance attestation. Check it with [GitHub CLI](https://cli.github.com/). The check passes only for an image that `release-docker.yml` built from the release's tag:
 
 ```bash
-gh attestation verify oci://drevops/ci-runner:TAG --repo drevops/ci-runner
+gh attestation verify oci://drevops/ci-runner:TAG --repo drevops/ci-runner --cert-identity-regex '^https://github\.com/(?i:drevops/ci-runner)/\.github/workflows/release-docker\.yml@refs/tags/\QTAG\E$'
 ```
 
 To verify the image on GitHub Container Registry:
 
 ```bash
-gh attestation verify oci://ghcr.io/drevops/ci-runner:TAG --repo drevops/ci-runner
+gh attestation verify oci://ghcr.io/drevops/ci-runner:TAG --repo drevops/ci-runner --cert-identity-regex '^https://github\.com/(?i:drevops/ci-runner)/\.github/workflows/release-docker\.yml@refs/tags/\QTAG\E$'
 ```
 
-Replace `TAG` with the image tag. A name without a registry resolves to Docker Hub.
+Replace both `TAG` occurrences with the release's version tag, such as `26.12.1`, which is also the image tag. The `latest` and `canary` tags have no release tag to check against, so verify a version-tagged image. The attestation names the repository with its exact case, so `(?i:...)` matches the repository in any case. `\Q...\E` matches the tag literally. A name without a registry resolves to Docker Hub.
 

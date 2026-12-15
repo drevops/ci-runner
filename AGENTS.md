@@ -62,7 +62,7 @@ export GOSS_PATH=~/bin/goss-linux-arm64
 
 ```bash
 # Lint Dockerfile
-docker run --rm -i hadolint/hadolint < Dockerfile
+docker run --rm -i hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d < Dockerfile
 ```
 
 ### Version Information
@@ -151,11 +151,16 @@ Runs on pull requests and pushes to main as a matrix over amd64 (`ubuntu-latest`
 4. Trivy scan that fails on a fixable MEDIUM or higher finding published more than 60 days ago. Set the `CI_TRIVY_IGNORE_FAILURE` repository variable to `1` to report findings without failing the job
 5. Display package versions via `versions.js`
 
-On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `canary` to both `drevops/ci-runner` on Docker Hub, using the `DOCKER_USER` and `DOCKER_PASS` secrets, and `ghcr.io/drevops/ci-runner` on GHCR, using `GITHUB_TOKEN`.
+On pushes to main, the `push-canary-to-registry` job runs after both test jobs pass. It builds the image for `linux/amd64` and `linux/arm64` with QEMU and Buildx and pushes `canary` to both `drevops/ci-runner` on Docker Hub, using the `DOCKER_USER` and `DOCKER_PASS` secrets, and `ghcr.io/drevops/ci-runner` on GHCR, using `GITHUB_TOKEN`. The job uses the `canary` environment, which only `main` can deploy to, and reads the Docker Hub secrets from it.
 
 ### Release Docker Workflow (`.github/workflows/release-docker.yml`)
 
-Runs on every pushed version tag, one run at a time. It checks that the tag is a version and that the tagged commit is on `main`. It then builds the image for `linux/amd64` and `linux/arm64` with provenance and an SBOM. 1 build pushes `<tag>` and `latest` to both `drevops/ci-runner` on Docker Hub and `ghcr.io/drevops/ci-runner` on GHCR, so both share 1 digest. It signs a build attestation for that digest in each registry. GHCR sign-in uses `GITHUB_TOKEN` through the job's `packages: write` permission.
+Runs on every pushed version tag, one run at a time. It checks that the tag is a version and that the tagged commit is on `main`. It then builds the image for `linux/amd64` and `linux/arm64` with provenance and an SBOM. 1 build pushes `<tag>` and `latest` to both `drevops/ci-runner` on Docker Hub and `ghcr.io/drevops/ci-runner` on GHCR, so both share 1 digest. It signs a build attestation for that digest in each registry. GHCR sign-in uses `GITHUB_TOKEN` through the job's `packages: write` permission. The job uses the `release` environment, which only version tags can deploy to and a reviewer must approve, and reads the Docker Hub secrets from it.
+
+Both Docker Hub secrets live in the `release` and `canary` environments, with no repository copy:
+
+- `DOCKER_USER` - Docker Hub username
+- `DOCKER_PASS` - Docker Hub access token
 
 Override the published Docker Hub image name (release and canary) by setting the `DOCKER_IMAGE` repository or organization variable; it defaults to `drevops/ci-runner`. The GHCR image name is `ghcr.io/<owner>/<repo>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner.
 
@@ -198,6 +203,8 @@ steps:
 
 `RELEASING.md` describes how to release the project: the version format, where a release starts, what each release workflow publishes and the setup it needs. A release starts with a `YY.m.patch` tag pushed from a local clone. When asked to release a version, follow it. Update it in the same change as any release workflow.
 
+Every job that publishes a release uses the `release` environment, which only version tags can deploy to and a reviewer must approve. Keep it that way in any new or changed release workflow.
+
 ## Security audit
 
 `.github/workflows/audit.yml` runs OpenSSF Scorecard and CodeQL. The results appear under **Security > Code scanning** in the GitHub repository. `SECURITY.md` describes how to report a vulnerability and verify a published image.
@@ -212,13 +219,19 @@ This project was generated from a template and can pull the template's latest in
    mkdir -p .claude/skills/update-consumer-scaffold
    ```
 
-2. Download the skill:
+2. Find the tag of the latest template release:
 
    ```bash
-   curl -sSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/main/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   gh release view --repo AlexSkrypnyk/scaffold --json tagName --jq .tagName
    ```
 
-3. Invoke the `update-consumer-scaffold` skill and follow its steps.
+3. Download the skill of that release, with `TAG` replaced by the tag from step 2. A published release can't change, so the skill is the one that release shipped:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/refs/tags/TAG/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   ```
+
+4. Invoke the `update-consumer-scaffold` skill and follow its steps.
 
 The skill directory is fetched on demand and is git-ignored - it is not committed to the project.
 

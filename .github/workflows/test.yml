@@ -103,6 +103,10 @@ jobs:
     needs:
       - test
 
+    # The Docker Hub credentials are secrets of this environment, so its
+    # deployment policy applies before the job can read them.
+    environment: canary
+
     permissions:
       contents: read
       packages: write # Push the image to GHCR.
