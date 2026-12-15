@@ -20,7 +20,7 @@ RUN apt-get update -qq && \
 # @see https://github.com/SimonKagstrom/kcov/releases
 # renovate: datasource=github-releases depName=SimonKagstrom/kcov extractVersion=^(?<version>.*)$
 # hadolint ignore=DL3003
-RUN version=43 && \
+RUN version=44 && \
     curl -L -o "/tmp/kcov.tar.gz" "https://github.com/SimonKagstrom/kcov/archive/refs/tags/v${version}.tar.gz" && \
     mkdir -p /tmp/kcov && \
     tar -xz -C /tmp/kcov -f /tmp/kcov.tar.gz --strip 1 && \
