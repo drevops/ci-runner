@@ -94,14 +94,13 @@ RUN version=0.12.0 && \
 # Install shfmt
 # @see https://github.com/mvdan/sh/releases
 # renovate: datasource=github-releases depName=mvdan/sh extractVersion=^(?<version>.*)$
-# hadolint ignore=SC2015
 RUN version=3.15.0 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
     curl -fsSL -o "/tmp/shfmt-v${version}" "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch}" && \
     mv "/tmp/shfmt-v${version}" /usr/local/bin/shfmt && \
     chmod +x /usr/local/bin/shfmt && \
-    shfmt --version || true
+    shfmt --version
 
 # Install PCOV
 # @see https://pecl.php.net/package/pcov
