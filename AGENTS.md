@@ -184,7 +184,9 @@ The `versions.js` script:
 - Updates the "## Included packages" section in README.md
 - Returns exit code 0 if no changes, 1 if changes were made
 
-The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a repository secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
+The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
+
+The job uses the `readme` environment, so store `PAT` there and not as a repository secret. Give the environment a deployment branch rule that allows only `main`, then delete any repository copy of `PAT`. A job that uses an environment also reads repository secrets, and any branch's workflow can read a repository secret.
 
 ### Using the image in GitHub Actions
 
