@@ -33,17 +33,17 @@ Based on Debian `php:8.4-cli-trixie`.
 
 - [aspell](http://aspell.net): `3.1.20`
 - [Bats](https://github.com/bats-core/bats-core): `1.14.0`
-- [Composer](https://getcomposer.org): `2.11.3`
+- [Composer](https://getcomposer.org): `2.11.4`
 - [Codecov](https://codecov.io): `0.8.0`
 - [containerd](https://github.com/containerd/containerd): `2.4.3`
 - [curl](https://curl.se): `8.14.1`
-- [Docker](https://www.docker.com): `29.10.1`
+- [Docker](https://www.docker.com): `29.10.2`
 - [Docker Buildx](https://github.com/docker/buildx): `0.39.1`
 - [Docker Compose](https://docs.docker.com/compose): `5.8.1`
 - [Git](https://git-scm.com): `2.47.3`
 - [GnuPG](https://gnupg.org): `2.4.7`
 - [jq](https://jqlang.github.io/jq): `1.7`
-- [kcov](https://github.com/SimonKagstrom/kcov): `43`
+- [kcov](https://github.com/SimonKagstrom/kcov): `44`
 - [lsof](https://github.com/lsof-org/lsof): `4.99.4`
 - [Lynx](https://lynx.invisible-island.net): `2.9.2`
 - [Node.js](https://nodejs.org): `26.15.0`
