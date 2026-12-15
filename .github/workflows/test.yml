@@ -36,24 +36,18 @@ jobs:
 
     env:
       GOSS_FILES_STRATEGY: cp
-      DOCKER_VERSION: 27.3.1
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.head_ref }}
           persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Install Docker
-        run: |
-          curl -L -o "/tmp/docker-${DOCKER_VERSION}.tgz" "https://download.docker.com/linux/static/stable/$(uname -m)/docker-${DOCKER_VERSION}.tgz" \
-          && tar -xz -C /tmp -f "/tmp/docker-${DOCKER_VERSION}.tgz" \
-          && sudo mv /tmp/docker/* /usr/bin \
-          && docker --version
+        with:
+          # renovate: datasource=docker depName=moby/buildkit
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
       - name: Lint Dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
@@ -67,16 +61,24 @@ jobs:
       - name: Show images information
         run: docker images
 
+      # Update the checksums with the version: each comes from the
+      # '<asset>.sha256' file of the goss release.
       - name: Install goss
         env:
           GOSS_VERSION: v0.4.9
           GOSS_ARCH: ${{ matrix.arch }}
+          GOSS_SHA256_AMD64: 87dd36cfa1b8b50554e6e2ca29168272e26755b19ba5438341f7c66b36decc19
+          GOSS_SHA256_ARM64: 14fd24ac08236559f4809e6a627792d1b947ed98654bba1662ef1d6122d77e18
+          DGOSS_SHA256: 7ee35d6ccbe1440eb2a08984a43e8b3742f2e849abdc0d7384ac08de55682d7c
         run: |
-          curl -fsSL "https://github.com/goss-org/goss/releases/download/${GOSS_VERSION}/goss-linux-${GOSS_ARCH}" -o /usr/local/bin/goss \
-          && chmod +rx /usr/local/bin/goss \
-          && curl -fsSL "https://github.com/goss-org/goss/releases/download/${GOSS_VERSION}/dgoss" -o /usr/local/bin/dgoss \
-          && chmod +rx /usr/local/bin/dgoss \
-          && goss --version
+          if [ "${GOSS_ARCH}" = "arm64" ]; then goss_sha256="${GOSS_SHA256_ARM64}"; else goss_sha256="${GOSS_SHA256_AMD64}"; fi
+          curl -fsSL "https://github.com/goss-org/goss/releases/download/${GOSS_VERSION}/goss-linux-${GOSS_ARCH}" -o /tmp/goss
+          curl -fsSL "https://github.com/goss-org/goss/releases/download/${GOSS_VERSION}/dgoss" -o /tmp/dgoss
+          echo "${goss_sha256}  /tmp/goss" | sha256sum -c -
+          echo "${DGOSS_SHA256}  /tmp/dgoss" | sha256sum -c -
+          install -m 0755 /tmp/goss /usr/local/bin/goss
+          install -m 0755 /tmp/dgoss /usr/local/bin/dgoss
+          goss --version
 
       - name: Test image
         run: dgoss run -i drevops/ci-runner:test-ci
@@ -119,9 +121,15 @@ jobs:
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        with:
+          # renovate: datasource=docker depName=tonistiigi/binfmt versioning=regex:^qemu-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
+          image: tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+        with:
+          # renovate: datasource=docker depName=moby/buildkit
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4

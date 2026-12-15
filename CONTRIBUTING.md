@@ -48,7 +48,7 @@ To print the versions of the bundled tools that the README lists:
 
 To add a tool to the image:
 
-1. Add the installation `RUN` command to the `Dockerfile`. Put a `# renovate:` comment on the line before it that names the datasource and the package.
+1. Add the installation `RUN` command to the `Dockerfile`. Put a `# renovate:` comment on the line before it that names the datasource and the package. Download each file with `curl -f`. When the release publishes a SHA-256 checksum file, check the download with `sha256sum -c` before you install it.
 2. Add a version check to `goss.yaml`.
 3. Add the tool to `versions-config.json` with its name, URL, version command and extraction regex.
 

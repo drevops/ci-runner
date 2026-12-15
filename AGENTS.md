@@ -95,16 +95,25 @@ Example Dockerfile entry:
 # Install tool
 # @see https://github.com/org/tool/releases
 # renovate: datasource=github-releases depName=org/tool extractVersion=^(?<version>.*)$
+# hadolint ignore=DL3003
 RUN version=1.2.3 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
-    curl -L -o "/tmp/tool-v${version}" "https://github.com/org/tool/releases/download/v${version}/tool_linux_${arch}" && \
-    mv "/tmp/tool-v${version}" /usr/local/bin/tool && \
-    chmod +x /usr/local/bin/tool && \
+    asset="tool_linux_${arch}" && \
+    mkdir -p /tmp/tool && \
+    cd /tmp/tool && \
+    curl -fsSL -o "${asset}" "https://github.com/org/tool/releases/download/v${version}/${asset}" && \
+    curl -fsSL -o checksums.txt "https://github.com/org/tool/releases/download/v${version}/checksums.txt" && \
+    sha256sum -c --ignore-missing checksums.txt && \
+    install -m 0755 "${asset}" /usr/local/bin/tool && \
+    cd / && \
+    rm -rf /tmp/tool && \
     tool --version
 ```
 
 When a tool ships per-architecture binaries, derive the architecture from `uname -m` and map it to the tool's naming scheme, as above. A hardcoded architecture breaks the build on the other platform.
+
+Use `curl -f`, so an HTTP error fails the build. When the release publishes a SHA-256 checksum file, download it and run `sha256sum -c` before installing, as in the preceding example. `--ignore-missing` skips the other files that the checksum file lists. `sha256sum` still fails when the checksum file doesn't list the downloaded file.
 
 Example `versions-config.json` entry:
 
@@ -184,7 +193,9 @@ The `versions.js` script:
 - Updates the "## Included packages" section in README.md
 - Returns exit code 0 if no changes, 1 if changes were made
 
-The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a repository secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
+The workflow creates a pull request instead of pushing to main to respect branch protection rules. To trigger the test workflow on the created pull request, it needs a Personal Access Token (PAT) with `repo` scope in a secret named `PAT`. Without the PAT, it falls back to `GITHUB_TOKEN`, which doesn't trigger the test workflow.
+
+The job uses the `readme` environment, so store `PAT` there and not as a repository secret. Give the environment a deployment branch rule that allows only `main`, then delete any repository copy of `PAT`. A job that uses an environment also reads repository secrets, and any branch's workflow can read a repository secret.
 
 ### Using the image in GitHub Actions
 

@@ -12,12 +12,13 @@ jobs:
   update-readme:
     runs-on: ubuntu-latest
 
+    # The PAT secret belongs to this environment, so its deployment policy
+    # applies before the job can read it.
+    environment: readme
+
     permissions:
       contents: write # Push the README branch.
       pull-requests: write # Open the pull request and enable auto-merge.
-
-    env:
-      DOCKER_VERSION: 27.3.1
 
     steps:
       - name: Checkout code
@@ -27,13 +28,9 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Install Docker
-        run: |
-          curl -L -o "/tmp/docker-${DOCKER_VERSION}.tgz" "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_VERSION}.tgz" \
-          && tar -xz -C /tmp -f "/tmp/docker-${DOCKER_VERSION}.tgz" \
-          && sudo mv /tmp/docker/* /usr/bin \
-          && docker --version
+        with:
+          # renovate: datasource=docker depName=moby/buildkit
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
       - name: Build image
         run: docker build -t drevops/ci-runner:test .

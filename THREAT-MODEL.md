@@ -44,6 +44,8 @@ Consumers pull the image and run their own CI jobs in it as `root`. The reposito
   - I3 The canary push runs only on `push` to `main`, after `test` passes, and reads A1 from the `canary` environment. Enforced: `.github/workflows/test.yml` `push-canary-to-registry` `if`, `needs`, `environment`.
   - I4 Author assignment skips fork pull requests. Enforced: `.github/workflows/assign-author.yml` job `if`.
   - I5 Every third-party action is pinned by commit SHA. Enforced: `.github/workflows/*.yml` `uses:` lines.
+  - I15 The QEMU binfmt and BuildKit images that `setup-qemu-action` and `setup-buildx-action` run are pinned by digest. Enforced: `.github/workflows/*.yml` `image` and `driver-opts` inputs.
+  - I16 The goss and dgoss downloads are checked against SHA-256 values pinned in the workflow. Enforced: `.github/workflows/test.yml` step `Install goss`.
 - sinks: `docker build`, `docker login`, `docker/build-push-action` with `push: true`
 
 ### S2 Release publishing
@@ -63,6 +65,7 @@ Consumers pull the image and run their own CI jobs in it as `root`. The reposito
 - input: the tool versions the built image prints
 - invariants:
   - I10 The workflow writes only through a pull request on `feature/update-readme-versions`, which merges after required checks pass. Enforced: `.github/workflows/update-readme.yml` steps `Create Pull Request`, `Enable auto-merge`.
+  - I17 The job reads the `PAT` secret from the `readme` environment. Enforced: `.github/workflows/update-readme.yml` `environment: readme`.
 - sinks: branch push and auto-merge with A4
 
 ### S4 Image build inputs
@@ -71,7 +74,7 @@ Consumers pull the image and run their own CI jobs in it as `root`. The reposito
 - input: the base image, release assets and package indexes the build downloads, and Renovate's version bumps
 - invariants:
   - I11 The base image is pinned by digest. Enforced: `Dockerfile` `FROM` lines.
-  - I12 Composer, containerd and runc downloads are checked against their published SHA-256 checksums. Enforced: `Dockerfile` `sha256sum -c` in those `RUN` steps.
+  - I12 Composer, containerd, runc, Docker Compose, buildx and Node.js downloads are checked against their published SHA-256 checksums, and every `curl` fails on an HTTP error. The checksum files come from the same release as each download, so they catch corrupt or truncated downloads, not a replaced release. Enforced: `Dockerfile` `sha256sum -c` in those `RUN` steps, `curl -f`.
   - I13 Renovate updates wait `minimumReleaseAge` before they open, and merge only after `Test` passes. Enforced: `renovate.json` `minimumReleaseAge`, `internalChecksFilter`.
 - sinks: `curl` downloads installed into `/usr/local/bin` and `/usr/local/lib/docker/cli-plugins`
 
@@ -85,3 +88,4 @@ Consumers pull the image and run their own CI jobs in it as `root`. The reposito
 
 ## Global invariants
 - G1 A1 lives only in the `release` and `canary` environments, with no repository copy (assumed: a repository setting). Enforced: `RELEASING.md` setup steps.
+- G2 The `PAT` secret lives only in the `readme` environment, which only `main` can deploy to, with no repository copy (assumed: a repository setting). Enforced: `AGENTS.md` setup steps.
