@@ -47,7 +47,7 @@ Both copies share the same digest. Each image carries build provenance, an SBOM 
 
 Every push to `main` also pushes a `canary` image to both registries after the `Test` workflow passes.
 
-`Release Docker` and the canary job of `Test` sign in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` secrets. `Release Docker` reads them from the `release` environment, which only version tags can deploy to. The canary job of `Test` reads them from the `canary` environment, which only `main` can deploy to. A workflow on a pull request or another branch can't read them, so it can't push an image under the project's name.
+`Release Docker` and the canary job of `Test` sign in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` secrets. `Release Docker` reads them from the `release` environment, which only version tags can deploy to. The canary job of `Test` reads them from the `canary` environment, which only `main` can deploy to. A workflow on a pull request or another branch can't read them, so it can't push to the project's Docker Hub image. The environments don't cover GHCR: any workflow in the repository that requests `packages: write` can push to the GHCR package with its `GITHUB_TOKEN`.
 
 To store the Docker Hub credentials:
 
