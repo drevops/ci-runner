@@ -236,7 +236,7 @@ ENV PATH=/root/.composer/vendor/bin:$PATH
 # @see https://nodejs.org/download/release/
 # renovate: datasource=node depName=node versioning=node extractVersion=^v(?<version>.*)$
 # hadolint ignore=DL3003
-RUN version=26.15.0 && \
+RUN version=26.15.1 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="x64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
     archive="node-v${version}-linux-${arch}.tar.xz" && \
