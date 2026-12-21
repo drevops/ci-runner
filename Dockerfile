@@ -169,7 +169,7 @@ RUN version=2.4.3 && \
 # @see https://github.com/opencontainers/runc/releases
 # renovate: datasource=github-releases depName=opencontainers/runc extractVersion=^(?<version>.*)$
 # hadolint ignore=DL3003
-RUN version=1.6.0 && \
+RUN version=1.6.1 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
     mkdir -p /tmp/runc && \
