@@ -49,7 +49,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [Node.js](https://nodejs.org): `26.15.1`
 - [npm](https://www.npmjs.com): `11.21.3`
 - [npx](https://www.npmjs.com/package/npx): `11.21.3`
-- [PHP](https://www.php.net): `8.4.28`
+- [PHP](https://www.php.net): `8.4.29`
 - [rsync](https://rsync.samba.org): `3.5.0`
 - [runc](https://github.com/opencontainers/runc): `1.6.1`
 - [ShellCheck](https://www.shellcheck.net): `0.12.0`
