@@ -149,7 +149,7 @@ RUN version=29.10.2 && \
 # @see https://github.com/containerd/containerd/releases
 # renovate: datasource=github-releases depName=containerd/containerd extractVersion=^(?<version>.*)$
 # hadolint ignore=DL3003
-RUN version=2.4.3 && \
+RUN version=2.4.4 && \
     arch=$(uname -m) && \
     if [ "${arch}" = "x86_64" ]; then arch="amd64"; elif [ "${arch}" = "aarch64" ]; then arch="arm64"; fi && \
     archive="containerd-static-${version}-linux-${arch}.tar.gz" && \
