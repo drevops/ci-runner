@@ -35,7 +35,7 @@ Based on Debian `php:8.4-cli-trixie`.
 - [Bats](https://github.com/bats-core/bats-core): `1.14.0`
 - [Composer](https://getcomposer.org): `2.11.4`
 - [Codecov](https://codecov.io): `0.8.0`
-- [containerd](https://github.com/containerd/containerd): `2.4.3`
+- [containerd](https://github.com/containerd/containerd): `2.4.4`
 - [curl](https://curl.se): `8.14.1`
 - [Docker](https://www.docker.com): `29.10.2`
 - [Docker Buildx](https://github.com/docker/buildx): `0.39.1`
