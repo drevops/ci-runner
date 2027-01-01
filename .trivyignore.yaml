@@ -19,3 +19,35 @@ vulnerabilities:
       - usr/local/lib/docker/cli-plugins/docker-buildx
     expired_at: 2027-03-31
     statement: No 'github.com/docker/docker' release after 28.5.2 carries the fix, and the vulnerable Swarm overlay network code runs in the daemon, not in the buildx client.
+
+  # containerd v2.4.4 and compose v5.8.1 pin 'golang.org/x/net' v0.60.0.
+  - id: CVE-2026-78661
+    paths:
+      - usr/bin/containerd
+      - usr/bin/containerd-shim-runc-v2
+      - usr/bin/ctr
+      - usr/local/lib/docker/cli-plugins/docker-compose
+    expired_at: 2027-03-31
+    statement: No containerd or compose release ships 'golang.org/x/net' 0.62.0 yet, and neither compiles in the vulnerable 'golang.org/x/net/html' package.
+
+  - id: CVE-2026-97045
+    paths:
+      - usr/bin/containerd
+      - usr/bin/containerd-shim-runc-v2
+      - usr/bin/ctr
+      - usr/local/lib/docker/cli-plugins/docker-compose
+    expired_at: 2027-03-31
+    statement: No containerd or compose release ships 'golang.org/x/net' 0.62.0 yet, and neither compiles in the vulnerable 'golang.org/x/net/html' package.
+
+  # npm is the copy bundled with Node.js.
+  - id: CVE-2026-118773
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/glob/package.json
+    expired_at: 2027-03-31
+    statement: No Node.js 26 release bundles an npm with 'glob' 13.0.7 yet; the image uses the bundled npm until one does.
+
+  - id: CVE-2026-118764
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/minimatch/package.json
+    expired_at: 2027-03-31
+    statement: No npm release allows 'minimatch' 11.0.1 yet; the image uses the npm bundled with Node.js until one does.
